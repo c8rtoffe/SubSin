@@ -46,10 +46,12 @@ export default function HowItWorksPreview() {
   useEffect(() => {
     if (prefersReducedMotion) return;
     const timer = window.setInterval(() => {
-      setStepIndex((prev) => (prev + 1) % STEPS.length);
+      if (!document.hidden) {
+        setStepIndex((prev) => (prev + 1) % STEPS.length);
+      }
     }, 2400);
     return () => window.clearInterval(timer);
-  }, [prefersReducedMotion]);
+  }, [prefersReducedMotion, stepIndex]);
 
   const active = STEPS[stepIndex];
   const ActiveIcon = active.icon;

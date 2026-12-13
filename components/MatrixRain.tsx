@@ -249,6 +249,14 @@ export function MatrixRain({
     };
 
     const tick = (time: number) => {
+      if (document.hidden) {
+        lastTime = time;
+        frame =
+          visible && !reduceMotion
+            ? window.requestAnimationFrame(tick)
+            : undefined;
+        return;
+      }
       const deltaSeconds = Math.min((time - lastTime) / 1000, 0.05);
       lastTime = time;
       elapsed += deltaSeconds * 1000;
@@ -322,8 +330,10 @@ export function MatrixRain({
     window.addEventListener("resize", handleResize, { passive: true });
     document.addEventListener("fullscreenchange", handleResize);
     visibilityObserver?.observe(root);
-    window.addEventListener("pointermove", handlePointerMove, { passive: true });
-    document.addEventListener("pointerleave", handlePointerLeave);
+    if (pointerResponse) {
+      window.addEventListener("pointermove", handlePointerMove, { passive: true });
+      document.addEventListener("pointerleave", handlePointerLeave);
+    }
     motionPreference.addEventListener("change", handleMotionPreference);
 
     return () => {
@@ -332,8 +342,10 @@ export function MatrixRain({
       visibilityObserver?.disconnect();
       window.removeEventListener("resize", handleResize);
       document.removeEventListener("fullscreenchange", handleResize);
-      window.removeEventListener("pointermove", handlePointerMove);
-      document.removeEventListener("pointerleave", handlePointerLeave);
+      if (pointerResponse) {
+        window.removeEventListener("pointermove", handlePointerMove);
+        document.removeEventListener("pointerleave", handlePointerLeave);
+      }
       motionPreference.removeEventListener("change", handleMotionPreference);
     };
   }, [background, color, highlight, characters, fontSize, mobileFontSize, density, speed, trail, glow, pointerResponse]);

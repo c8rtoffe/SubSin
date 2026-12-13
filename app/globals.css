@@ -3,9 +3,9 @@
 
 :root {
   color-scheme: dark;
-  --font-sans: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont,
+  --font-sans: var(--font-plus-jakarta), var(--font-inter), -apple-system, BlinkMacSystemFont,
     "SF Pro Text", "SF Pro Display", "Segoe UI Variable", "Segoe UI",
-    "Sinhala Sangam MN", "Iskoola Pota", "Noto Sans Sinhala", Helvetica, Arial, sans-serif;
+    var(--font-noto-sinhala), "Sinhala Sangam MN", "Iskoola Pota", Helvetica, Arial, sans-serif;
 
   --color-bg: #1C1C1E;
   --color-surface: #1C1C1E;

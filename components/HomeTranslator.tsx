@@ -107,12 +107,14 @@ export default function HomeTranslator() {
         body: JSON.stringify({ srtText: text }),
       });
 
-      if (
-        !response.ok &&
-        response.headers.get("content-type")?.includes("application/json")
-      ) {
-        const errData = await response.json();
-        throw new Error(errData?.error || `Translation error: ${response.status}`);
+      if (!response.ok) {
+        if (response.headers.get("content-type")?.includes("application/json")) {
+          const errData = (await response.json()) as { error?: string };
+          throw new Error(
+            errData?.error || `Translation error: ${response.status}`
+          );
+        }
+        throw new Error(`Translation error: ${response.status}`);
       }
 
       if (!response.body) {
@@ -201,7 +203,7 @@ export default function HomeTranslator() {
       a.href = url;
       a.download = `${baseName}.si.srt`;
       a.click();
-      URL.revokeObjectURL(url);
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 
       setFeedback({
         type: "success",
@@ -236,7 +238,11 @@ export default function HomeTranslator() {
             e.preventDefault();
             setIsDragging(true);
           }}
-          onDragLeave={() => setIsDragging(false)}
+          onDragLeave={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+              setIsDragging(false);
+            }
+          }}
           onDrop={handleDrop}
           className={`p-3.5 sm:p-4 transition-shadow duration-200 ${
             isDragging ? "ring-2 ring-[#007AFF] dark:ring-[#0A84FF]" : ""

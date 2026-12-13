@@ -53,7 +53,8 @@ export async function POST(request: Request) {
     );
   }
 
-  if (Buffer.byteLength(srtText, "utf8") > MAX_SRT_BYTES) {
+  const encoder = new TextEncoder();
+  if (encoder.encode(srtText).byteLength > MAX_SRT_BYTES) {
     return NextResponse.json(
       { error: "SRT file exceeds the 1 MB maximum size limit." },
       { status: 413 }
@@ -77,12 +78,17 @@ export async function POST(request: Request) {
 
   const model = process.env.OPENROUTER_MODEL || "deepseek/deepseek-v4.1-flash";
   const batches = chunkCues(cues, 40);
-  const encoder = new TextEncoder();
 
   const stream = new ReadableStream({
     async start(controller) {
+      let closed = false;
       const send = (obj: unknown) => {
-        controller.enqueue(encoder.encode(JSON.stringify(obj) + "\n"));
+        if (closed || request.signal.aborted) return;
+        try {
+          controller.enqueue(encoder.encode(JSON.stringify(obj) + "\n"));
+        } catch {
+          closed = true;
+        }
       };
 
       try {
@@ -145,7 +151,11 @@ export async function POST(request: Request) {
 
           const data = (await res.json()) as DeepSeekResponse;
           const content = data.choices?.[0]?.message?.content;
-          if (!content) continue;
+          if (!content) {
+            throw new Error(
+              `Translation provider returned an empty response for batch ${i + 1}.`
+            );
+          }
 
           const cleanedContent = content
             .trim()
@@ -199,7 +209,14 @@ export async function POST(request: Request) {
           });
         }
       } finally {
-        controller.close();
+        if (!closed) {
+          closed = true;
+          try {
+            controller.close();
+          } catch {
+            // Stream already closed by client disconnect
+          }
+        }
       }
     },
   });
