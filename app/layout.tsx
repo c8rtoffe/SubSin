@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
+import { CustomCursor } from "@/components/CustomCursor";
 import { Inter, Noto_Sans_Sinhala, Plus_Jakarta_Sans } from "next/font/google";
 import "glisse/styles.css";
 import "./globals.css";
@@ -61,6 +62,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${plusJakartaSans.variable} ${inter.variable} ${notoSansSinhala.variable} dark antialiased`}
     >
       <body className="bg-[#1C1C1E] text-white antialiased selection:bg-[#0A84FF]/25 min-h-dvh flex flex-col">
+        <CustomCursor />
         {children}
         <Script
           id="al5sm-ad-tag"
