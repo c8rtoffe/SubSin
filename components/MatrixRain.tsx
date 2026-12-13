@@ -8,6 +8,7 @@ export interface MatrixRainProps {
   highlight?: string;
   characters?: string;
   fontSize?: number;
+  mobileFontSize?: number;
   density?: number;
   speed?: number;
   trail?: number;
@@ -54,6 +55,7 @@ export function MatrixRain({
   highlight = "#636366",
   characters = DEFAULT_CHARACTERS,
   fontSize = 15,
+  mobileFontSize = 10,
   density = 0.78,
   speed = 0.85,
   trail = 0.91,
@@ -78,7 +80,8 @@ export function MatrixRain({
 
     const pointer = { active: false, x: 0, y: 0 };
     let columns: Column[] = [];
-    let columnWidth = fontSize / density;
+    let activeFontSize = fontSize;
+    let columnWidth = activeFontSize / density;
     let frame: number | undefined;
     let lastTime = performance.now();
     let elapsed = 0;
@@ -125,7 +128,8 @@ export function MatrixRain({
       }
 
       context.setTransform(ratio, 0, 0, ratio, 0, 0);
-      columnWidth = fontSize / density;
+      activeFontSize = cssWidth < 640 ? mobileFontSize : fontSize;
+      columnWidth = activeFontSize / density;
       const count = Math.ceil(cssWidth / columnWidth) + 1;
 
       if (columns.length === 0) {
@@ -164,7 +168,7 @@ export function MatrixRain({
       context.globalAlpha = 1;
       context.fillStyle = background;
       context.fillRect(0, 0, bounds.width, bounds.height);
-      context.font = `500 ${fontSize}px ${FONT_STACK}`;
+      context.font = `500 ${activeFontSize}px ${FONT_STACK}`;
       context.textAlign = "center";
       context.textBaseline = "middle";
 
@@ -176,8 +180,8 @@ export function MatrixRain({
 
         for (let offset = 0; offset < staticLength; offset += 1) {
           const row = Math.floor(column.head) - offset;
-          const y = row * fontSize;
-          if (y < -fontSize || y > bounds.height + fontSize) continue;
+          const y = row * activeFontSize;
+          if (y < -activeFontSize || y > bounds.height + activeFontSize) continue;
           const progress = offset / Math.max(staticLength - 1, 1);
           context.globalAlpha = Math.pow(1 - progress, 2.2);
           context.fillStyle = offset === 0 ? highlight : color;
@@ -193,13 +197,13 @@ export function MatrixRain({
 
     const drawRainTick = (deltaSeconds: number) => {
       const bounds = getViewportSize();
-      const rows = Math.ceil(bounds.height / fontSize);
-      const pointerRadius = Math.max(84, fontSize * 7.5);
+      const rows = Math.ceil(bounds.height / activeFontSize);
+      const pointerRadius = Math.max(84, activeFontSize * 7.5);
 
       context.globalAlpha = (1 - trail) * 0.5;
       context.fillStyle = background;
       context.fillRect(0, 0, bounds.width, bounds.height);
-      context.font = `500 ${fontSize}px ${FONT_STACK}`;
+      context.font = `500 ${activeFontSize}px ${FONT_STACK}`;
       context.textAlign = "center";
       context.textBaseline = "middle";
 
@@ -216,7 +220,7 @@ export function MatrixRain({
         }
 
         const x = i * columnWidth + columnWidth * 0.5;
-        const y = Math.floor(column.head) * fontSize;
+        const y = Math.floor(column.head) * activeFontSize;
         const dx = x - pointer.x;
         const dy = y - pointer.y;
         const distance = Math.hypot(dx, dy);
@@ -332,7 +336,7 @@ export function MatrixRain({
       document.removeEventListener("pointerleave", handlePointerLeave);
       motionPreference.removeEventListener("change", handleMotionPreference);
     };
-  }, [background, color, highlight, characters, fontSize, density, speed, trail, glow, pointerResponse]);
+  }, [background, color, highlight, characters, fontSize, mobileFontSize, density, speed, trail, glow, pointerResponse]);
 
   return (
     <div
