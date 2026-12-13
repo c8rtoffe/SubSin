@@ -54,7 +54,7 @@ export function MatrixRain({
   color = "#3A3A3C",
   highlight = "#636366",
   characters = DEFAULT_CHARACTERS,
-  fontSize = 15,
+  fontSize = 12,
   mobileFontSize = 10,
   density = 0.78,
   speed = 0.85,
