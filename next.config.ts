@@ -5,8 +5,6 @@ const SITE_URL =
   "https://subsin.pages.dev";
 
 const nextConfig: NextConfig = {
-  cacheComponents: true,
-  partialPrefetching: true,
   turbopack: {
     rules: {
       "*.css": {
