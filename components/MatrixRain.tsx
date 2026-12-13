@@ -90,6 +90,8 @@ export function MatrixRain({
     let reduceMotion = motionPreference.matches;
     let lastCssWidth = 0;
     let lastCssHeight = 0;
+    let lastRatio = 0;
+    let orientationTimer: number | null = null;
 
     const characterAt = (seed: number) => {
       const index = Math.floor(randomFrom(seed) * glyphs.length);
@@ -99,28 +101,26 @@ export function MatrixRain({
     const getViewportSize = () => {
       const bounds = root.getBoundingClientRect();
       return {
-        width: Math.max(1, Math.round(window.innerWidth || bounds.width)),
-        height: Math.max(1, Math.round(window.innerHeight || bounds.height)),
+        width: Math.max(1, Math.round(bounds.width || window.innerWidth)),
+        height: Math.max(1, Math.round(bounds.height || window.innerHeight)),
       };
     };
 
-    const resize = () => {
+    const resize = (force = false) => {
       const { width: cssWidth, height: cssHeight } = getViewportSize();
-      if (cssWidth === lastCssWidth && cssHeight === lastCssHeight && columns.length > 0) {
-        return;
+      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      if (
+        !force &&
+        cssWidth === lastCssWidth &&
+        cssHeight === lastCssHeight &&
+        ratio === lastRatio &&
+        columns.length > 0
+      ) {
+        return false;
       }
 
-      const ratio = Math.min(window.devicePixelRatio || 1, 2);
       const width = Math.max(1, Math.round(cssWidth * ratio));
       const height = Math.max(1, Math.round(cssHeight * ratio));
-
-      let snapshot: HTMLCanvasElement | null = null;
-      if (columns.length > 0 && canvas.width > 0 && canvas.height > 0) {
-        snapshot = document.createElement("canvas");
-        snapshot.width = canvas.width;
-        snapshot.height = canvas.height;
-        snapshot.getContext("2d")?.drawImage(canvas, 0, 0);
-      }
 
       if (canvas.width !== width || canvas.height !== height) {
         canvas.width = width;
@@ -128,11 +128,15 @@ export function MatrixRain({
       }
 
       context.setTransform(ratio, 0, 0, ratio, 0, 0);
-      activeFontSize = cssWidth < 640 ? mobileFontSize : fontSize;
+
+      const nextFontSize = cssWidth < 640 ? mobileFontSize : fontSize;
+      const fontSizeChanged = nextFontSize !== activeFontSize;
+      activeFontSize = nextFontSize;
       columnWidth = activeFontSize / density;
       const count = Math.ceil(cssWidth / columnWidth) + 1;
+      const rows = Math.ceil(cssHeight / activeFontSize);
 
-      if (columns.length === 0) {
+      if (columns.length === 0 || fontSizeChanged) {
         columns = Array.from({ length: count }, (_, index) => createColumn(index));
       } else if (count > columns.length) {
         for (let i = columns.length; i < count; i += 1) {
@@ -142,25 +146,22 @@ export function MatrixRain({
         columns.length = count;
       }
 
+      for (let i = 0; i < columns.length; i += 1) {
+        const col = columns[i];
+        if (col && col.head > rows + 4) {
+          col.head = -4 - randomFrom(col.seed + 9) * rows * 0.5;
+        }
+      }
+
       context.globalAlpha = 1;
+      context.shadowBlur = 0;
       context.fillStyle = background;
       context.fillRect(0, 0, cssWidth, cssHeight);
-      if (snapshot) {
-        context.drawImage(
-          snapshot,
-          0,
-          0,
-          snapshot.width,
-          snapshot.height,
-          0,
-          0,
-          snapshot.width / ratio,
-          snapshot.height / ratio
-        );
-      }
 
       lastCssWidth = cssWidth;
       lastCssHeight = cssHeight;
+      lastRatio = ratio;
+      return true;
     };
 
     const drawStatic = () => {
@@ -305,9 +306,21 @@ export function MatrixRain({
     };
 
     const handleResize = () => {
-      resize();
+      if (!resize()) return;
       if (reduceMotion) drawStatic();
       else drawRainTick(0);
+    };
+
+    const handleOrientationChange = () => {
+      if (orientationTimer !== null) {
+        window.clearTimeout(orientationTimer);
+      }
+      orientationTimer = window.setTimeout(() => {
+        orientationTimer = null;
+        if (!resize(true)) return;
+        if (reduceMotion) drawStatic();
+        else drawRainTick(0);
+      }, 150);
     };
 
     const resizeObserver =
@@ -321,14 +334,17 @@ export function MatrixRain({
           })
         : null;
 
-    resize();
+    resize(true);
     if (reduceMotion) drawStatic();
     else drawRainTick(0);
     start();
 
+    const visualViewport = window.visualViewport;
     resizeObserver?.observe(root);
     window.addEventListener("resize", handleResize, { passive: true });
-    document.addEventListener("fullscreenchange", handleResize);
+    window.addEventListener("orientationchange", handleOrientationChange, { passive: true });
+    visualViewport?.addEventListener("resize", handleResize, { passive: true });
+    document.addEventListener("fullscreenchange", handleOrientationChange);
     visibilityObserver?.observe(root);
     if (pointerResponse) {
       window.addEventListener("pointermove", handlePointerMove, { passive: true });
@@ -338,10 +354,15 @@ export function MatrixRain({
 
     return () => {
       stop();
+      if (orientationTimer !== null) {
+        window.clearTimeout(orientationTimer);
+      }
       resizeObserver?.disconnect();
       visibilityObserver?.disconnect();
       window.removeEventListener("resize", handleResize);
-      document.removeEventListener("fullscreenchange", handleResize);
+      window.removeEventListener("orientationchange", handleOrientationChange);
+      visualViewport?.removeEventListener("resize", handleResize);
+      document.removeEventListener("fullscreenchange", handleOrientationChange);
       if (pointerResponse) {
         window.removeEventListener("pointermove", handlePointerMove);
         document.removeEventListener("pointerleave", handlePointerLeave);
@@ -354,7 +375,7 @@ export function MatrixRain({
     <div
       ref={rootRef}
       aria-hidden="true"
-      className={`fixed inset-0 w-screen h-screen z-0 overflow-hidden pointer-events-none ${className}`}
+      className={`fixed inset-0 w-full h-full z-0 overflow-hidden pointer-events-none ${className}`}
       style={{ backgroundColor: background }}
     >
       <canvas
