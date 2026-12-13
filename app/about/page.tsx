@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Captions, Languages, ShieldCheck } from "lucide-react";
-import MatrixBackground from "@/components/MatrixBackground";
+import { MatrixRain } from "@/components/MatrixRain";
 import { LiquidGlassCard } from "@/components/LiquidGlass";
 
 export const metadata: Metadata = {
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 export default function AboutPage() {
   return (
     <>
-      <MatrixBackground />
+      <MatrixRain />
 
       {/* Header Card (Liquid Glass) — identical to Home */}
       <header className="relative z-10 max-w-2xl mx-auto w-full safe-x safe-top">

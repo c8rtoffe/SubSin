@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LiquidGlassCard } from "@/components/LiquidGlass";
-import MatrixBackground from "@/components/MatrixBackground";
+import { MatrixRain } from "@/components/MatrixRain";
 import HowItWorksPreview from "@/components/HowItWorksPreview";
 import HomeTranslator from "@/components/HomeTranslator";
 
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 export default function Home() {
   return (
     <>
-      <MatrixBackground />
+      <MatrixRain />
 
       {/* Header Card (Liquid Glass) */}
       <header className="relative z-10 max-w-2xl mx-auto w-full safe-x safe-top">
