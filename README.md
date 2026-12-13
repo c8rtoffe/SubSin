@@ -31,11 +31,11 @@ Translate English `.srt` subtitles into natural spoken Sinhala via OpenRouter—
    ```
 4. Open [http://localhost:3000](http://localhost:3000), upload an `.srt` file, and download the translated `.si.srt` file.
 
-### Deploy on Vercel
+### Deploy on Cloudflare (Free)
 1. Push your repository to GitHub.
-2. Import the project in **Vercel → Add New → Project**.
-3. Add `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`, and `NEXT_PUBLIC_SITE_URL` under **Environment Variables**.
-4. Click **Deploy**.
+2. Open **Cloudflare Dashboard → Workers & Pages → Create** and connect this GitHub repo.
+3. Add `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`, and `NEXT_PUBLIC_SITE_URL` under **Environment Variables / Secrets**.
+4. Deploy (use your `*.pages.dev` / `*.workers.dev` URL or custom domain as `NEXT_PUBLIC_SITE_URL`).
 
 ---
 
@@ -53,7 +53,7 @@ Translate English `.srt` subtitles into natural spoken Sinhala via OpenRouter—
 ## AI Translation
 
 1. Get an API key from [openrouter.ai/keys](https://openrouter.ai/keys).
-2. Set `OPENROUTER_API_KEY` in `.env.local` (for local development) or in your Vercel project settings.
+2. Set `OPENROUTER_API_KEY` in `.env.local` (for local development) or in your Cloudflare environment variables/secrets.
 3. Uploaded subtitles are parsed into **40-cue batches** so the model keeps conversational context, then streamed back with live percentage progress.
 
 ---
@@ -66,7 +66,7 @@ Translate English `.srt` subtitles into natural spoken Sinhala via OpenRouter—
 | Max Subtitle Cues | `3,000` cues | Returns HTTP `413` if exceeded |
 | Batch Size | `40` cues / request | Balances speed and dialogue context |
 | Output Format | UTF-8 `.si.srt` | Compatible with VLC, MX Player, PotPlayer, IINA |
-| Serverless Timeout | `60s` (`maxDuration = 60`) | Vercel route execution limit |
+| Streaming Timeout | `60s` (`maxDuration = 60`) | Route execution limit (platform-dependent) |
 
 ---
 
@@ -79,7 +79,7 @@ Translate English `.srt` subtitles into natural spoken Sinhala via OpenRouter—
 | :--- | :--- | :--- |
 | `OPENROUTER_API_KEY` | *(required)* | OpenRouter API key used by `/api/translate` |
 | `OPENROUTER_MODEL` | `deepseek/deepseek-v4.1-flash` | OpenRouter model ID for translation |
-| `NEXT_PUBLIC_SITE_URL` | `https://subsin.vercel.app` | Base URL for canonical links, `robots.txt`, and `sitemap.xml` |
+| `NEXT_PUBLIC_SITE_URL` | `https://subsin.pages.dev` | Base URL for canonical links, `robots.txt`, and `sitemap.xml` |
 
 </details>
 

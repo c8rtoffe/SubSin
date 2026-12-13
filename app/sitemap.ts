@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 
 const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ||
-  "https://subsin.vercel.app";
+  "https://subsin.pages.dev";
 
 const LAST_MODIFIED = new Date("2026-12-08T00:00:00.000Z");
 

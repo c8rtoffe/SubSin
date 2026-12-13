@@ -31,7 +31,7 @@ export const viewport: Viewport = {
 
 const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ||
-  "https://subsin.vercel.app";
+  "https://subsin.pages.dev";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
