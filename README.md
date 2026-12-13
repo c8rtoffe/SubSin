@@ -1,3 +1,5 @@
+![SubSin](./public/subsin-banner.jpg)
+
 # SubSin
 
 **AI-Powered English-to-Sinhala `.srt` Subtitle Translator**
