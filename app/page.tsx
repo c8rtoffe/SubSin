@@ -35,8 +35,8 @@ export default function Home() {
       <main className="page relative z-10 max-w-2xl mx-auto w-full flex-1 flex flex-col safe-x py-2 space-y-2 sm:space-y-2.5">
         {/* 1. How It Works Card */}
         <section aria-labelledby="how-it-works-heading">
-          <LiquidGlassCard hoverScale={false} className="p-3 sm:p-3.5">
-            <div className="flex flex-col gap-2">
+          <LiquidGlassCard hoverScale={false} className="p-2.5 sm:p-3">
+            <div className="flex flex-col gap-1.5">
               <h2
                 id="how-it-works-heading"
                 className="group__label text-[11px] font-semibold uppercase tracking-wider text-[#6E6E73] dark:text-[#98989D]"

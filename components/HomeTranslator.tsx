@@ -305,7 +305,7 @@ export default function HomeTranslator() {
                       ? { duration: 0.12 }
                       : { type: "spring", bounce: 0, duration: 0.25 }
                   }
-                  className={`w-10 h-10 rounded-xl inline-flex items-center justify-center ${
+                  className={`w-10 h-10 rounded-xl inline-flex items-center justify-center shrink-0 ${
                     selectedFile
                       ? "bg-[#007AFF]/14 dark:bg-[#0A84FF]/22 text-[#007AFF] dark:text-[#0A84FF]"
                       : "bg-[#767680]/12 dark:bg-[#767680]/28 text-[#6E6E73] dark:text-[#98989D]"
@@ -343,7 +343,7 @@ export default function HomeTranslator() {
               onClick={handleBrowseClick}
               whileTap={prefersReducedMotion ? undefined : { scale: 0.975 }}
               transition={{ type: "spring", bounce: 0, duration: 0.2 }}
-              className="btn btn--primary min-h-[44px] sm:min-h-[40px] w-full rounded-xl font-semibold text-sm tracking-tight inline-flex items-center justify-center gap-2"
+              className="btn btn--primary min-h-[44px] sm:min-h-[40px] w-full px-3 rounded-xl font-semibold text-sm tracking-tight inline-flex items-center justify-center gap-2"
             >
               <FolderOpen className="w-[18px] h-[18px]" />
               <span id="browse-btn-label">
@@ -351,7 +351,7 @@ export default function HomeTranslator() {
               </span>
             </motion.button>
 
-            <p className="text-[10.5px] sm:text-[11px] text-[#6E6E73] dark:text-[#98989D] text-center whitespace-nowrap">
+            <p className="text-[10.5px] sm:text-[11px] text-[#6E6E73] dark:text-[#98989D] text-center text-balance leading-snug">
               Drop any .SRT for instant Sinhala subtitles.
             </p>
           </div>
@@ -410,7 +410,7 @@ export default function HomeTranslator() {
                 type="button"
                 disabled={!selectedFile || isTranslating}
                 onClick={handleTranslateClick}
-                className="apple-press btn btn--primary btn--full min-h-[44px] w-full rounded-[10px] font-semibold text-[15px] inline-flex items-center justify-center gap-2"
+                className="apple-press btn btn--primary btn--full min-h-[44px] w-full px-3 rounded-[10px] font-semibold text-[15px] inline-flex items-center justify-center gap-2"
               >
                 <Languages className="w-[18px] h-[18px]" />
                 <span>
@@ -458,7 +458,7 @@ export default function HomeTranslator() {
                         transition={{ duration: 0.1 }}
                         className="w-full px-3 sm:px-4 py-2.5 flex items-center justify-between gap-3 text-left cursor-pointer select-none"
                       >
-                        <span className="text-xs sm:text-[13.5px] font-semibold tracking-[-0.01em] text-[#1D1D1F] dark:text-white leading-snug">
+                        <span className="min-w-0 flex-1 break-words text-xs sm:text-[13.5px] font-semibold tracking-[-0.01em] text-[#1D1D1F] dark:text-white leading-snug">
                           {item.q}
                         </span>
                         <motion.span

@@ -34,8 +34,8 @@ const STEPS = [
   },
 ] as const;
 
-const RING_SIZE = 54;
-const STROKE_WIDTH = 5;
+const RING_SIZE = 42;
+const STROKE_WIDTH = 4;
 const RADIUS = (RING_SIZE - STROKE_WIDTH) / 2;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
@@ -62,7 +62,7 @@ export default function HowItWorksPreview() {
     : { type: "spring" as const, bounce: 0, duration: 0.55 };
 
   return (
-    <div className="rounded-xl border border-white/[0.09] bg-white/[0.06] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] px-3 py-2 flex items-center gap-3">
+    <div className="rounded-xl border border-white/[0.09] bg-white/[0.06] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] px-2.5 py-1.5 flex items-center gap-2.5">
       {/* Apple Watch Activity Ring */}
       <div
         className="relative shrink-0 flex items-center justify-center"
@@ -130,7 +130,7 @@ export default function HowItWorksPreview() {
       </div>
 
       {/* Active Step Details + Interactive Step Pills */}
-      <div className="min-w-0 flex-1 space-y-1.5">
+      <div className="min-w-0 flex-1 space-y-1">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={active.id}
@@ -158,7 +158,7 @@ export default function HowItWorksPreview() {
                 {active.percent}%
               </span>
             </div>
-            <p className="text-[11px] sm:text-xs text-[#98989D] truncate mt-0.5">
+            <p className="text-[10.5px] sm:text-[11px] text-[#98989D] truncate">
               {active.detail}
             </p>
           </motion.div>
